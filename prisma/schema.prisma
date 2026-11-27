@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Message {
+  id              String       @id
+  tenantId        String
+  conversationId  String
+  to              String
+  text            String
+  status          String       @default("QUEUED")
+  statusChangedAt DateTime     @default(now())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  events          WebhookEvent[]
+
+  @@index([tenantId, conversationId, createdAt, id])
+}
+
+model WebhookEvent {
+  id          String   @id
+  messageId   String
+  status      String
+  occurredAt  DateTime
+  receivedAt  DateTime @default(now())
+  processedAt DateTime?
+  outcome     String   @default("PENDING")
+  message     Message  @relation(fields: [messageId], references: [id])
+
+  @@index([messageId])
+}
